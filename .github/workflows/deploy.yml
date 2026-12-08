@@ -106,7 +106,8 @@ jobs:
           name: static-site
           path: dist/
       - name: Deploy to Bunny
-        run: bun run deploy --site "$BUNNY_SITE"
+        # Scheduled builds and reruns can produce different content from the same commit.
+        run: bun run deploy --site "$BUNNY_SITE" --deploy-id "gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
         env:
           BUNNYNET_API_KEY: ${{ secrets.BUNNYNET_API_KEY }}
           BUNNY_SITE: ${{ vars.BUNNY_SITE }}

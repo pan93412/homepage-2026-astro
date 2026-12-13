@@ -1,5 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": true,
+  "automergeStrategy": "squash",
   "extends": ["github>zeabur-oss/.github"],
   "enabledManagers": ["bun", "github-actions", "nix"],
   "packageRules": [

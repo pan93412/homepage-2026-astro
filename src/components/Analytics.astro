@@ -1,0 +1,17 @@
+<script>
+  const token = import.meta.env.PUBLIC_POSTHOG_TOKEN
+  const apiHost = import.meta.env.PUBLIC_POSTHOG_API_HOST
+  const uiHost = import.meta.env.PUBLIC_POSTHOG_UI_HOST
+  if (import.meta.env.PROD && token && apiHost && uiHost) {
+    const { default: posthog } = await import("posthog-js")
+    posthog.init(token, {
+      api_host: apiHost,
+      ui_host: uiHost,
+      defaults: "2026-08-30",
+      capture_pageview: true,
+      capture_pageleave: true,
+      person_profiles: "identified_only",
+      disable_session_recording: true,
+    })
+  }
+</script>

@@ -7,7 +7,9 @@ import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import { parse } from "yaml"
 import friendsSource from "../../data/friends.yaml?raw"
+import Analytics from "../Analytics.astro"
 import Fonts from "../Fonts.astro"
+import ThemeSwitch from "../ThemeSwitch.astro"
 import BentoViz from "./BentoViz.astro"
 import Tile from "./Tile.astro"
 import "../../styles/global.css"
@@ -39,9 +41,10 @@ const friends = parse(friendsSource) as {
 }[]
 /**
  * Tags an outbound link, so its site's analytics shows the visit came from this page, and from which part.
- * Other schemes, such as mailto:, stay as they are.
+ * Other schemes, such as mailto:, and this site's own paths stay as they are.
  */
 const withUtm = (href: string, content: string, medium = "referral") => {
+  if (href.startsWith("/")) return href
   const url = new URL(href)
   if (!url.protocol.startsWith("http")) return href
   url.searchParams.set("utm_source", "pan93.com")
@@ -52,7 +55,7 @@ const withUtm = (href: string, content: string, medium = "referral") => {
 /** The link as printed after its text: host and path, without the scheme, "www." or the query. */
 /** The address printed after a link: no scheme, no www, no tracking parameters. */
 const printUrl = (href: string) => {
-  const url = new URL(href)
+  const url = new URL(href, Astro.site)
   const query = new URLSearchParams(
     [...url.searchParams].filter(([key]) => !key.startsWith("utm_")),
   ).toString()
@@ -79,7 +82,6 @@ const talksByYear = Array.from({ length: thisYear - firstTalk + 1 }, (_, i) => (
   count: talks.filter((talk) => talk.year === firstTalk + i).length,
 }))
 const talkIcon = { slide: "presentation-chart", page: "calendar-dots", article: "article" }
-const themeIcon = { system: "desktop", light: "sun", dark: "moon" } as const
 ---
 
 <!doctype html>
@@ -130,30 +132,7 @@ const themeIcon = { system: "desktop", light: "sun", dark: "moon" } as const
             <Icon name="ph:translate" />
             {t.ui.language}
           </a>
-          <fieldset class="theme">
-            <legend class="sr-only">{t.ui.theme}</legend>
-            {(["system", "light", "dark"] as const).map((theme) => (
-              <label class="theme__option" title={t.ui.themes[theme]}>
-                <input
-                  class="theme__input sr-only"
-                  type="radio"
-                  name="theme"
-                  id={`theme-${theme}`}
-                  value={theme}
-                  checked={theme === "system"}
-                />
-                <span class="sr-only">{t.ui.themes[theme]}</span>
-                <Icon name={`ph:${themeIcon[theme]}`} />
-              </label>
-            ))}
-          </fieldset>
-          <script is:inline>
-            try {
-              const theme = localStorage.getItem("theme")
-              if (theme === "light" || theme === "dark")
-                document.getElementById(`theme-${theme}`).checked = true
-            } catch {}
-          </script>
+          <ThemeSwitch label={t.ui.theme} names={t.ui.themes} />
         </nav>
         <div class="avatars">
           <label class="avatars__stack">
@@ -421,38 +400,9 @@ const themeIcon = { system: "desktop", light: "sun", dark: "moon" } as const
         </ul>
       </Tile>
     </main>
+    <Analytics />
   </body>
 </html>
-
-<script>
-  // The theme switch works without this. It remembers the choice for the next visit.
-  for (const input of document.querySelectorAll<HTMLInputElement>(".theme__input")) {
-    input.addEventListener("change", () => {
-      try {
-        if (input.value === "system") localStorage.removeItem("theme")
-        else localStorage.setItem("theme", input.value)
-      } catch {}
-    })
-  }
-</script>
-
-<script>
-  const token = import.meta.env.PUBLIC_POSTHOG_TOKEN
-  const apiHost = import.meta.env.PUBLIC_POSTHOG_API_HOST
-  const uiHost = import.meta.env.PUBLIC_POSTHOG_UI_HOST
-  if (import.meta.env.PROD && token && apiHost && uiHost) {
-    const { default: posthog } = await import("posthog-js")
-    posthog.init(token, {
-      api_host: apiHost,
-      ui_host: uiHost,
-      defaults: "2026-08-30",
-      capture_pageview: true,
-      capture_pageleave: true,
-      person_profiles: "identified_only",
-      disable_session_recording: true,
-    })
-  }
-</script>
 
 <style>
   body {
@@ -580,52 +530,6 @@ const themeIcon = { system: "desktop", light: "sun", dark: "moon" } as const
   .intro__lead {
     max-width: 30em;
     line-height: 1.8;
-  }
-
-  /* The checked option's pill is one ::before that slides to it. */
-  .theme {
-    position: relative;
-    display: flex;
-    height: 2.125rem;
-    gap: 0.125rem;
-    border-radius: 6px;
-    background-color: color-mix(in oklab, var(--color-ink) 7%, transparent);
-    padding: 0.1875rem;
-    &::before {
-      content: "";
-      position: absolute;
-      inset-block: 0.1875rem;
-      left: 0.1875rem;
-      width: 1.75rem;
-      border-radius: 4px;
-      background-color: var(--color-tile);
-      transition: translate 200ms var(--ease-spring);
-    }
-    &:has(#theme-light:checked)::before {
-      translate: 1.875rem;
-    }
-    &:has(#theme-dark:checked)::before {
-      translate: 3.75rem;
-    }
-  }
-  .theme__option {
-    position: relative;
-    display: grid;
-    width: 1.75rem;
-    place-items: center;
-    border-radius: 4px;
-    font-size: 15px;
-    color: var(--color-mute);
-    cursor: pointer;
-    transition: color 150ms var(--ease-default);
-    &:hover,
-    &:has(:checked) {
-      color: var(--color-ink);
-    }
-    &:has(:focus-visible) {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 1px;
-    }
   }
 
   /* The avatar area is a size container: the 2×2 grid adds a 100px row, used when the area is this tall. */

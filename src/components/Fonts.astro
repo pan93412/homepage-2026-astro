@@ -4,6 +4,21 @@
  * use (src/integrations/subset-fonts.ts). The faces are inline, so Vite does not try to resolve
  * files that exist only after the build.
  */
+interface Props {
+  /** Pages with the same name share one cut of the font, with the characters of all of them. */
+  subset?: string
+}
+const { subset = "line-seed-tw" } = Astro.props
+const faces = [400, 700]
+  .map(
+    (weight) => `@font-face {
+  font-family: "LINE Seed TW";
+  font-weight: ${weight};
+  font-display: swap;
+  src: url("/fonts/${subset}-${weight}.woff2") format("woff2");
+}`,
+  )
+  .join("\n")
 ---
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,17 +27,4 @@
   rel="stylesheet"
   href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap"
 />
-<style is:inline>
-  @font-face {
-    font-family: "LINE Seed TW";
-    font-weight: 400;
-    font-display: swap;
-    src: url("/fonts/line-seed-tw-400.woff2") format("woff2");
-  }
-  @font-face {
-    font-family: "LINE Seed TW";
-    font-weight: 700;
-    font-display: swap;
-    src: url("/fonts/line-seed-tw-700.woff2") format("woff2");
-  }
-</style>
+<style is:inline set:html={faces} />

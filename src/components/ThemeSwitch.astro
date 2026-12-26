@@ -1,0 +1,96 @@
+---
+import { Icon } from "astro-icon/components"
+
+interface Props {
+  /** Screen-reader name of the switch. */
+  label: string
+  names: { system: string; light: string; dark: string }
+}
+const { label, names } = Astro.props
+const icons = { system: "desktop", light: "sun", dark: "moon" } as const
+---
+
+<fieldset class="theme">
+  <legend class="sr-only">{label}</legend>
+  {(["system", "light", "dark"] as const).map((theme) => (
+    <label class="theme__option" title={names[theme]}>
+      <input
+        class="theme__input sr-only"
+        type="radio"
+        name="theme"
+        id={`theme-${theme}`}
+        value={theme}
+        checked={theme === "system"}
+      />
+      <span class="sr-only">{names[theme]}</span>
+      <Icon name={`ph:${icons[theme]}`} />
+    </label>
+  ))}
+</fieldset>
+<script is:inline>
+  try {
+    const theme = localStorage.getItem("theme")
+    if (theme === "light" || theme === "dark")
+      document.getElementById(`theme-${theme}`).checked = true
+  } catch {}
+</script>
+
+<script>
+  // The theme switch works without this. It remembers the choice for the next visit.
+  for (const input of document.querySelectorAll<HTMLInputElement>(".theme__input")) {
+    input.addEventListener("change", () => {
+      try {
+        if (input.value === "system") localStorage.removeItem("theme")
+        else localStorage.setItem("theme", input.value)
+      } catch {}
+    })
+  }
+</script>
+
+<style>
+  /* The checked option's pill is one ::before that slides to it. */
+  .theme {
+    position: relative;
+    display: flex;
+    height: 2.125rem;
+    gap: 0.125rem;
+    border-radius: 6px;
+    background-color: color-mix(in oklab, var(--color-ink) 7%, transparent);
+    padding: 0.1875rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0.1875rem;
+      left: 0.1875rem;
+      width: 1.75rem;
+      border-radius: 4px;
+      background-color: var(--color-tile);
+      transition: translate 200ms var(--ease-spring);
+    }
+    &:has(#theme-light:checked)::before {
+      translate: 1.875rem;
+    }
+    &:has(#theme-dark:checked)::before {
+      translate: 3.75rem;
+    }
+  }
+  .theme__option {
+    position: relative;
+    display: grid;
+    width: 1.75rem;
+    place-items: center;
+    border-radius: 4px;
+    font-size: 15px;
+    color: var(--color-mute);
+    cursor: pointer;
+    transition: color 150ms var(--ease-default);
+    &:hover,
+    &:has(:checked) {
+      color: var(--color-ink);
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+  }
+</style>

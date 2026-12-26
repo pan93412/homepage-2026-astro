@@ -1,0 +1,76 @@
+---
+// Posts by year, one line each.
+import { formatDay, postUrl, yearOf, type Post } from "../../blog/blog"
+
+interface Props {
+  posts: Post[]
+}
+const { posts } = Astro.props
+const years = Map.groupBy(posts, (post) => yearOf(post.data.pubDate))
+---
+
+{[...years].map(([year, group]) => (
+  <section class="year" aria-labelledby={`year-${year}`}>
+    <h2 class="year__name" id={`year-${year}`}>
+      {year}
+    </h2>
+    <ul>
+      {group.map((post) => (
+        <li>
+          <a class="row" href={postUrl(post)}>
+            <span class="row__title" lang={post.data.lang}>
+              {post.data.title}
+              {post.data.draft && "（草稿）"}
+            </span>
+            <time class="row__date" datetime={post.data.pubDate.toISOString()}>
+              {formatDay(post.data.pubDate)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .year {
+    display: grid;
+    gap: 0.5rem 2rem;
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+    padding-block: 1.25rem;
+    @media (width >= 48rem) {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+  }
+  .year__name {
+    font-size: 1.375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 2.75rem;
+  }
+  .row {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-block: 0.5625rem;
+    &:hover {
+      color: var(--color-accent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+  .row__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .row__date {
+    flex: none;
+    color: var(--color-mute);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

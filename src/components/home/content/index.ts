@@ -91,7 +91,7 @@ export const projects: {
 
 export const contacts = [
   { icon: "github-logo", name: "GitHub", url: "https://github.com/pan93412" },
-  { icon: "article", name: "blog", url: "https://blog.pan93.com" },
+  { icon: "article", name: "blog", url: "/blog/" },
   { icon: "threads-logo", name: "Threads", url: "https://www.threads.net/@pan93412" },
   { icon: "x-logo", name: "X", url: "https://x.com/byStarTW" },
   { icon: "telegram-logo", name: "Telegram", url: "https://t.me/bystartw_chan" },
@@ -147,7 +147,7 @@ export const talks: { event: string; year: number; title: string; links: TalkLin
     links: [
       { kind: "slide", url: "https://link.pan93.com/sitcon2025-ppt" },
       { kind: "page", url: "https://sitcon.org/2025/agenda/a03517/" },
-      { kind: "article", url: "https://blog.pan93.com/tags/sitcon-2025/" },
+      { kind: "article", url: "/blog/tags/sitcon-2025/" },
     ],
   },
   {
@@ -169,7 +169,7 @@ export const talks: { event: string; year: number; title: string; links: TalkLin
         url: "https://www.figma.com/community/file/1457614794408994979/pycon-presentation-how-to-make-a-python-environment-recreatable",
       },
       { kind: "page", url: "https://tw.pycon.org/2024/zh-hant/conference/talk/319" },
-      { kind: "article", url: "https://blog.pan93.com/posts/move-venv-to-other-machines/" },
+      { kind: "article", url: "/blog/move-venv-to-other-machines/" },
     ],
   },
   {

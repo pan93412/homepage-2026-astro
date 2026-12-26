@@ -1,10 +1,10 @@
 import { expect, test } from "./helpers"
 
-for (const path of ["/zh/", "/404.html"]) {
+for (const path of ["/zh/", "/404.html", "/blog/", "/blog/what-is-rust-async/"]) {
   test(`${path} sets Chinese in the cut LINE Seed TW`, async ({ page }) => {
     const sizes = new Map<string, number>()
     page.on("response", async (r) => {
-      if (r.url().includes("/fonts/line-seed-tw-")) sizes.set(r.url(), (await r.body()).length)
+      if (/\/fonts\/.+-(400|700)\.woff2$/.test(r.url())) sizes.set(r.url(), (await r.body()).length)
     })
     await page.goto(path)
     const loaded = await page.evaluate(async () => {

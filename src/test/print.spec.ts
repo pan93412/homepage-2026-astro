@@ -54,7 +54,8 @@ for (const path of ["/", "/zh/"])
     for (const { href, printed } of links) {
       const url = new URL(href)
       expect(printed, href).not.toMatch(/https?:|utm_/)
-      expect(printed, href).toContain(url.hostname.replace(/^www\./, ""))
+      const host = url.hostname === "localhost" ? "pan93.com" : url.hostname
+      expect(printed, href).toContain(host.replace(/^www\./, ""))
       for (const [key, value] of url.searchParams)
         if (!key.startsWith("utm_")) expect(printed, href).toContain(`${key}=${value}`)
     }

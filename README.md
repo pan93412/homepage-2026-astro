@@ -27,6 +27,19 @@ bun run sync:friends  # Refresh approved friend links
 - Project, experience and talk lists: `src/components/`. New experiences also need a table-of-contents entry in `Portfolio.astro`.
 - Friend links: approve the entry in the source Google Sheet. Each production build reads the approved entries, and production rebuilds daily. To publish sooner, run **Bunny and Quality** on `master` in GitHub Actions. `src/data/friends.yaml` holds the entries that pull requests and failed reads use; refresh it with `bun run sync:friends`.
 
+## Blog
+
+`/blog/` holds the posts from the former blog.pan93.com. Each post is a folder, `src/content/blog/<slug>/`, with its text in `index.md` and its images beside it. `src/content.config.ts` lists the front matter. `draft: true` keeps a post out of production builds, and `noindex: true` keeps it out of search engines.
+
+Redirects from the old blog:
+
+| blog.pan93.com                   | pan93.com           |
+| -------------------------------- | ------------------- |
+| `/posts/<slug>/`                 | `/blog/<slug>/`     |
+| `/tags/<tag>/`                   | `/blog/tags/<tag>/` |
+| `/index.xml`, `/posts/index.xml` | `/blog/rss.xml`     |
+| anything else                    | `/blog/`            |
+
 ## PostHog
 
 Copy `.env.example` to `.env` and set:

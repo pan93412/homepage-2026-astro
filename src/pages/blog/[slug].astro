@@ -1,0 +1,217 @@
+---
+import type { GetStaticPaths } from "astro"
+import { render } from "astro:content"
+import { Icon } from "astro-icon/components"
+import BlogPage from "../../components/blog/BlogPage.astro"
+import PostCard from "../../components/blog/PostCard.astro"
+import Toc from "../../components/blog/Toc.astro"
+import "../../components/blog/prose.css"
+import { formatDate, getPosts, tagUrl } from "../../blog/blog"
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts()
+  return posts.map((post) => {
+    const shares = (other: (typeof posts)[number]) =>
+      other.data.tags.filter((tag) => post.data.tags.includes(tag)).length
+    const more = posts
+      .filter((other) => other.id !== post.id)
+      // Stable, so posts with as many tags in common stay newest first.
+      .sort((a, b) => shares(b) - shares(a))
+      .slice(0, 3)
+    return { params: { slug: post.id }, props: { post, more } }
+  })
+}) satisfies GetStaticPaths
+
+const { post, more } = Astro.props
+const { title, description, pubDate, updatedDate, lang, tags, draft, noindex } = post.data
+const { Content, headings } = await render(post)
+const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label")
+const hasToc = toc.length > 1
+---
+
+<BlogPage
+  title={title}
+  description={description}
+  fonts={`blog/${post.id}`}
+  lang={lang}
+  noindex={noindex}
+  article={{ published: pubDate, updated: updatedDate, tags }}
+>
+  <article class:list={["post", hasToc && "post--toc"]}>
+    <header class="head">
+      <a class="back" href="/blog/">
+        <Icon name="ph:arrow-left" />
+        所有文章
+      </a>
+      <h1 class="title" lang={lang}>
+        {title}
+      </h1>
+      <p class="byline">
+        <span>
+          發佈於 <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        </span>
+        {updatedDate && formatDate(updatedDate) !== formatDate(pubDate) && (
+          <span>
+            更新於 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+          </span>
+        )}
+        {draft && <span>草稿</span>}
+      </p>
+      {hasToc && <Toc headings={toc} variant="inline" lang={lang} />}
+    </header>
+    <div class="prose" lang={lang}>
+      <Content />
+    </div>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="標籤">
+        {tags.map((tag) => (
+          <li>
+            <a class="tags__link" href={tagUrl(tag)}>
+              # {tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {hasToc && (
+      <aside class="rail">
+        <Toc headings={toc} variant="side" lang={lang} />
+      </aside>
+    )}
+  </article>
+  <section class="more" aria-labelledby="more">
+    <h2 class="more__title" id="more">
+      其他文章
+    </h2>
+    <ul class="more__cards">
+      {more.map((other) => (
+        <li>
+          <PostCard post={other} />
+        </li>
+      ))}
+    </ul>
+  </section>
+</BlogPage>
+
+<script>
+  // Lazy images below the fold would otherwise print as empty frames.
+  addEventListener("beforeprint", () => {
+    for (const img of document.querySelectorAll<HTMLImageElement>('.prose img[loading="lazy"]'))
+      img.loading = "eager"
+  })
+</script>
+
+<style>
+  /* One centred column. On wide screens the contents take the right margin. */
+  .post {
+    margin-inline: auto;
+    display: grid;
+    max-width: 46rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(0.5rem, 3vw, 2rem) 4rem;
+  }
+  .rail {
+    display: none;
+  }
+  @media screen and (width >= 75rem) {
+    .post--toc {
+      max-width: none;
+      grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+      column-gap: 4rem;
+      > * {
+        grid-column: 1;
+      }
+      > .rail {
+        position: sticky;
+        top: 2rem;
+        display: block;
+        max-height: calc(100dvh - 4rem);
+        grid-row: 1 / span 3;
+        grid-column: 2;
+        align-self: start;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+    }
+  }
+
+  .back {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-mute);
+    font-size: 0.875rem;
+    &:hover {
+      color: var(--color-ink);
+    }
+  }
+  .title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .byline {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    border-block: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+    padding-block: 0.75rem;
+    color: var(--color-mute);
+    font-size: 0.875rem;
+  }
+  .prose {
+    margin-top: 2.25rem;
+  }
+
+  .tags {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .tags__link {
+    display: block;
+    border-radius: 4px;
+    background-color: color-mix(in oklab, var(--color-ink) 7%, transparent);
+    padding: 0.3125rem 0.625rem;
+    color: var(--color-mute);
+    font-size: 0.8125rem;
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .more {
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+    padding-top: 2.5rem;
+  }
+  .more__title {
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .more__cards {
+    display: grid;
+    gap: 0.875rem;
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media print {
+    .post {
+      max-width: none;
+      padding: 0;
+    }
+    .back,
+    .tags,
+    .more {
+      display: none;
+    }
+  }
+</style>

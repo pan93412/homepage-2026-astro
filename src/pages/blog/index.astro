@@ -1,0 +1,80 @@
+---
+import BlogPage from "../../components/blog/BlogPage.astro"
+import PostCard from "../../components/blog/PostCard.astro"
+import PostList from "../../components/blog/PostList.astro"
+import { blogDescription, blogTitle, getPosts } from "../../blog/blog"
+
+const posts = await getPosts()
+// The first card is two columns wide, so five fill two rows of three.
+const recent = posts.slice(0, 5)
+---
+
+<BlogPage>
+  <header class="hero">
+    <h1 class="hero__title">{blogTitle}</h1>
+    <p class="hero__text">{blogDescription}</p>
+  </header>
+  <section aria-label="最新文章">
+    <ul class="cards">
+      {recent.map((post) => (
+        <li>
+          <PostCard post={post} />
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div class="older">
+    <PostList posts={posts.slice(recent.length)} />
+  </div>
+</BlogPage>
+
+<style>
+  .hero {
+    padding-block: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
+  }
+  .hero__title {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .hero__text {
+    margin-top: 0.875rem;
+    color: var(--color-mute);
+    font-size: 1.125rem;
+  }
+  .cards {
+    display: grid;
+    gap: 0.875rem;
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* The newest post leads, on the dark tile of the homepage. */
+    > li:first-child {
+      @media (width >= 40rem) {
+        grid-column: span 2;
+      }
+      :global(.card) {
+        background-color: var(--color-deep-tile);
+        color: #fff8f0;
+      }
+      :global(.card__title) {
+        font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+        line-height: 1.35;
+      }
+      :global(.card__text) {
+        max-width: 38rem;
+        font-size: 1.0625rem;
+      }
+      :global(:is(.card__text, .card__meta)) {
+        color: rgb(255 248 240 / 0.8);
+      }
+    }
+  }
+  .older {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+</style>

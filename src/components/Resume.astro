@@ -1,0 +1,269 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n"
+import Fonts from "./Fonts.astro"
+import { contacts, content, name, talks, type Locale } from "./home/content"
+import "../styles/global.css"
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const t = content[locale]
+const en = locale === "en"
+const other = en ? "zh" : "en"
+const [oss, work, school] = t.now
+const highlights = en
+  ? [
+      "Built tooling to package source code into container images with zbpack and worked on Zeabur’s in-house OCI registry.",
+      "Migrated build workloads across regions to reduce infrastructure costs. Worked on customer-facing CI/CD pipelines and GitOps deployments across Kubernetes clusters.",
+      "Instrumented services with OpenTelemetry to trace requests across services. Worked on alerting, recovery, volume migration and backups.",
+      "Built deployment tools for AI agents using the Model Context Protocol (MCP).",
+    ]
+  : [
+      "開發 zbpack 建置工具，將原始碼打包成容器映像檔，並參與自建 OCI Registry 的開發。",
+      "將建置工作移往其他區域以降低基礎設施成本，並參與開發客戶使用的 CI/CD 流程及 Kubernetes 叢集的 GitOps 部署機制。",
+      "透過 OpenTelemetry 追蹤跨服務請求，參與告警、故障復原、儲存卷遷移及備份功能開發。",
+      "透過 Model Context Protocol（MCP）開發讓 AI Agent 部署應用程式的工具。",
+    ]
+const projects = t.nowDetail.oss.filter((p) => ["zeabur", "builder", "zeatend"].includes(p.repo))
+const selectedTalks = talks.filter((talk) =>
+  ["COSCUP 2026", "CNTUG Meetup #72"].includes(talk.event),
+)
+const title = en ? "Résumé" : "履歷"
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {name} — {title}
+    </title>
+    <Fonts subset="resume" />
+  </head>
+  <body>
+    <nav>
+      <a href={getRelativeLocaleUrl(locale)}>← pan93.com</a>
+      <a href={getRelativeLocaleUrl(other, "resume/")} hreflang={content[other].lang}>
+        {t.ui.language}
+      </a>
+      <button type="button">{en ? "Print / Save PDF" : "列印／另存 PDF"}</button>
+    </nav>
+    <main>
+      <header>
+        <h1>{en ? name : "潘奕濬 · Yi-Jyun Pan"}</h1>
+        <p class="role">{en ? "Platform & Infrastructure Engineer" : "平台與雲端基礎設施工程師"}</p>
+        <div class="links">
+          <span>{en ? "Kaohsiung, Taiwan" : "台灣高雄"} · UTC+8</span>
+          <a href="https://pan93.com">pan93.com</a>
+          {contacts
+            .filter((c) => c.name === "GitHub" || c.name === "LinkedIn")
+            .map((c) => (
+              <a href={c.url}>{c.url.replace(/^https:\/\/(www\.)?|\/$/g, "")}</a>
+            ))}
+        </div>
+        <p>
+          {en
+            ? "I build tools that take applications from source code to running services on Kubernetes. I lead development of Zeabur Open Source and work across build systems, deployment pipelines and production infrastructure."
+            : "我負責開發從原始碼建置、部署到 Kubernetes 維運的工具，並主導 Zeabur 開源版的開發，讓開發者能在自己的叢集上部署和管理服務。"}
+        </p>
+      </header>
+      <section>
+        <h2>{en ? "Experience" : "工作經歷"}</h2>
+        <h3>
+          {work.title} · {en ? "Intern → Platform Engineer" : "實習生 → 平台工程師"}{" "}
+          <small>{work.since}</small>
+        </h3>
+        <ul>
+          {highlights.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <h3>
+          {oss.title} · {en ? oss.role : "開發負責人"} <small>{en ? "Current" : oss.since}</small>
+        </h3>
+        <p>
+          {en
+            ? "Designed a self-hosted PaaS in Rust that maps Kubernetes resources to applications developers can manage in a dashboard. Review pull requests, coordinate releases and write deployment guides."
+            : "用 Rust 開發自架 PaaS，將 Kubernetes 資源對應到面板上可直接管理的應用程式。負責審查 PR、安排版本發布及撰寫部署文件。"}
+        </p>
+      </section>
+      <section>
+        <h2>{en ? "Selected open source projects" : "開源專案選輯"}</h2>
+        {projects.map((p) => (
+          <p>
+            <a href={"https://github.com/zeabur-oss/" + p.repo}>
+              <strong>{p.title}</strong>
+            </a>{" "}
+            · {p.text}
+          </p>
+        ))}
+      </section>
+      <section>
+        <h2>{t.ui.skills}</h2>
+        <p>Go, Rust, TypeScript · Kubernetes, Docker, BuildKit, GitHub Actions, Flux</p>
+        <p>OpenTelemetry, Grafana, VictoriaMetrics · PostgreSQL, MongoDB</p>
+      </section>
+      <section>
+        <h2>{en ? "Education" : "學歷"}</h2>
+        <h3>
+          {en ? "National Kaohsiung University of Science and Technology" : school.title}{" "}
+          <small>{school.since}</small>
+        </h3>
+        <p>
+          {school.role} ·{" "}
+          {en
+            ? "Research interests include knowledge distillation and personal writing style."
+            : "研究興趣為模型知識蒸餾與個人寫作風格。"}
+        </p>
+      </section>
+      <section>
+        <h2>{en ? "Talks & community" : "演講與社群"}</h2>
+        <p>{t.ui.l10nNote}</p>
+        {selectedTalks.map((talk) => (
+          <p>
+            <a href={talk.links[0].url}>{talk.event}</a> · {talk.title}
+          </p>
+        ))}
+      </section>
+    </main>
+    <script>
+      document.querySelector("nav button")?.addEventListener("click", () => window.print())
+    </script>
+  </body>
+</html>
+<style>
+  body {
+    padding: 1rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: 1rem/1.55 var(--font-sans);
+  }
+  nav,
+  main {
+    max-width: 52rem;
+    margin: auto;
+  }
+  nav,
+  .links,
+  h3 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3em 1em;
+  }
+  nav {
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+  }
+  nav a:first-child {
+    margin-right: auto;
+  }
+  button {
+    font: inherit;
+    background: var(--color-ink);
+    color: var(--color-tile);
+    padding: 0.6em 0.85em;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  main {
+    background: var(--color-tile);
+    padding: clamp(1.2rem, 6vw, 3.5rem);
+    border-radius: 8px;
+  }
+  h1 {
+    font-size: 2.3em;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .role {
+    font-size: 1.2em;
+    color: var(--color-accent);
+  }
+  .links,
+  small {
+    font-size: 0.875em;
+    color: var(--color-mute);
+    font-weight: 400;
+  }
+  .links {
+    margin: 0.7em 0 1em;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-accent);
+  }
+  a:hover {
+    color: var(--color-accent);
+  }
+  h2 {
+    font-size: 0.9em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 700;
+    border-bottom: 1px solid;
+    margin: 1.55em 0 0.55em;
+    padding-bottom: 0.2em;
+  }
+  h3 {
+    font-weight: 700;
+    justify-content: space-between;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1.2em;
+    margin-bottom: 0.8em;
+  }
+  li,
+  p {
+    margin-top: 0.24em;
+  }
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+  @media print {
+    nav {
+      display: none;
+    }
+    body,
+    main {
+      background: white;
+      color: black;
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      color-scheme: light;
+    }
+    body {
+      font: 10.5pt/1.37 var(--font-sans);
+    }
+    h2,
+    .role,
+    .links,
+    small,
+    a {
+      color: black;
+      text-decoration: none;
+    }
+    h2 {
+      margin-top: 1em;
+    }
+    h2,
+    h3 {
+      break-after: avoid;
+    }
+    header,
+    li,
+    p,
+    section:not(:first-of-type) {
+      break-inside: avoid;
+    }
+  }
+</style>

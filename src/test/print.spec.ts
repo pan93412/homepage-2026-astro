@@ -82,3 +82,22 @@ test("the projects get a heading only in print", async ({ page }) => {
   await expect(heading).toBeVisible()
   await expect(heading).toHaveText("專案")
 })
+
+for (const home of ["/", "/zh/"]) {
+  test(`${home} links to a printable résumé`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto(home)
+    await page.locator(".resume-link").click()
+    await expect(page).toHaveURL(home + "resume/")
+    await page.evaluate(() => document.fonts.ready)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    await page.setViewportSize({ width: 1300, height: 900 })
+    await page.emulateMedia({ media: "print" })
+    await expect(page.locator("nav")).toBeHidden()
+    await expect(page.locator("main")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+    const pdf = await page.pdf({ preferCSSPageSize: true })
+    const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)
+    expect(pages?.length).toBeGreaterThan(0)
+    expect(pages?.length).toBeLessThanOrEqual(2)
+  })
+}

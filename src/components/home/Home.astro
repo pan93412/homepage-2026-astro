@@ -156,7 +156,12 @@ const talkIcon = { slide: "presentation-chart", page: "calendar-dots", article: 
           {name}
         </h1>
         <p class="intro__role">{t.role}</p>
-        <p class="intro__lead">{t.lead}</p>
+        <p class="intro__lead">
+          {t.lead}{" "}
+          <a class="resume-link" href={getRelativeLocaleUrl(locale, "resume/")}>
+            {locale === "en" ? "Résumé" : "履歷"} →
+          </a>
+        </p>
         <ul class="stats">
           {stats.map((x) => (
             <li>
@@ -526,6 +531,17 @@ const talkIcon = { slide: "presentation-chart", page: "calendar-dots", article: 
     margin-bottom: 0.625rem;
     font-weight: 500;
     color: var(--color-accent);
+  }
+  .resume-link {
+    color: var(--color-accent);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media print {
+    .resume-link {
+      display: none;
+    }
   }
   .intro__lead {
     max-width: 30em;

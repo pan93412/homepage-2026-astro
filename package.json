@@ -27,7 +27,7 @@
     "astro": "7.5.3",
     "astro-icon": "1.2.0",
     "csv-parse": "7.0.3",
-    "posthog-js": "1.467.10",
+    "posthog-js": "1.467.13",
     "yaml": "2.9.1"
   },
   "devDependencies": {

@@ -13,6 +13,16 @@
         "# renovate: depName=(?<depName>\\S+)\\n\\s+version: (?<currentValue>v\\S+)"
       ],
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "The arbitre binaries in flake.nix: a release tag and the SHA-256 of its archive.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": [
+        "tag = \"(?<currentValue>v[^\"]+)\";\\s+sha256 = \"(?<currentDigest>[a-f0-9]{64})\";"
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-release-attachments"
     }
   ],
   "packageRules": [

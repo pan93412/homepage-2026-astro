@@ -1,10 +1,17 @@
 {
   description = "Astro portfolio development tools";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Official Bun binaries; nixpkgs updates Bun later.
+    nix-bun = {
+      url = "github:x-ryoppippi/nix-bun";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs =
-    { nixpkgs, ... }:
+    { nixpkgs, nix-bun, ... }:
     let
       systems = [
         "x86_64-linux"
@@ -12,6 +19,24 @@
         "aarch64-darwin"
       ];
       forEachSystem = nixpkgs.lib.genAttrs systems;
+      # Official binaries. Renovate updates each tag together with the sha256 below it.
+      arbitreReleases = {
+        x86_64-linux = {
+          platform = "linux_amd64";
+          tag = "v3.3.0";
+          sha256 = "56bae65c472f5ab3ce72501dbd3d8fa335a78d7f2148f01c1de57de71f437c76";
+        };
+        aarch64-linux = {
+          platform = "linux_arm64";
+          tag = "v3.3.0";
+          sha256 = "dde2ec0c77df98965b725c4d2a244210db5bbfb3035395019affb64f917344c4";
+        };
+        aarch64-darwin = {
+          platform = "darwin_arm64";
+          tag = "v3.3.0";
+          sha256 = "1b3df942e12039887fdfc53af27da50b88769629afad7bb32287e235a58133f5";
+        };
+      };
     in
     {
       devShells = forEachSystem (
@@ -20,20 +45,24 @@
           pkgs = import nixpkgs {
             inherit system;
             overlays = [
-              # Newer than nixpkgs; its tests need the network and a .git directory. Drop this
-              # when nixpkgs has 2.6.0 or later.
-              (final: prev: {
-                jactionlint = prev.jactionlint.overrideAttrs (old: rec {
-                  version = "2.6.0";
-                  src = final.fetchFromGitHub {
-                    owner = "jdx";
-                    repo = "jactionlint";
-                    tag = "v${version}";
-                    hash = "sha256-ikUVmurWrKP18XMth0lhnsvF0JT4gVoiNGTN+5AAL3U=";
+              nix-bun.overlays.default
+              (final: _: {
+                arbitre =
+                  let
+                    release = arbitreReleases.${system};
+                    version = final.lib.removePrefix "v" release.tag;
+                  in
+                  final.stdenvNoCC.mkDerivation {
+                    pname = "arbitre";
+                    inherit version;
+                    src = final.fetchurl {
+                      url = "https://github.com/jdx/arbitre/releases/download/${release.tag}/arbitre_${version}_${release.platform}.tar.gz";
+                      inherit (release) sha256;
+                    };
+                    sourceRoot = ".";
+                    installPhase = "install -Dm755 arbitre $out/bin/arbitre";
+                    meta.mainProgram = "arbitre";
                   };
-                  vendorHash = "sha256-jf7hKPnaSl4iTYT0mtRRAEmgLKAA/lj0vSVoO9+iOvw=";
-                  doCheck = false;
-                });
               })
             ];
           };
@@ -48,9 +77,9 @@
           default = pkgs.mkShell {
             packages = with pkgs; [
               bun
-              nodejs_24
+              nodejs
               git
-              jactionlint
+              arbitre
               shellcheck
               nixfmt
               # pyftsubset cuts LINE Seed TW down to the characters the built pages use.

@@ -54,7 +54,7 @@ jobs:
               FRIENDSHIP_GOOGLE_SHEET_NAME: ${{ vars.FRIENDSHIP_GOOGLE_SHEET_NAME }}
       - parallel:
           - name: Check workflow and Nix configuration
-            run: nixfmt --check flake.nix && jactionlint
+            run: nixfmt --check flake.nix && arbitre
           - name: Lint, format and typecheck
             run: bun run check
           - name: Test data synchronization

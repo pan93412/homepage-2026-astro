@@ -7,5 +7,5 @@ runs:
     - uses: Mic92/hestia@3810628b712e04690a9b526954d6036ed3240410 # v3.2.0
       with:
         # renovate: depName=Mic92/hestia
-        version: v3.1.0
+        version: v3.2.0
         upstream-cache-filter: true

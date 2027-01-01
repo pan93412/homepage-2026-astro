@@ -3,13 +3,29 @@
   "automerge": true,
   "automergeStrategy": "squash",
   "extends": ["github>zeabur-oss/.github"],
-  "enabledManagers": ["bun", "github-actions", "nix"],
+  "enabledManagers": ["bun", "github-actions", "nix", "custom.regex"],
+  "customManagers": [
+    {
+      "description": "Inputs that name a release, marked with a `# renovate: depName=` comment above them.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.github/(workflows|actions)/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: depName=(?<depName>\\S+)\\n\\s+version: (?<currentValue>v\\S+)"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
   "packageRules": [
     {
       "description": "One pull request for compatible package updates; majors stay separate.",
       "matchManagers": ["bun"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "packages (non-major)"
+    },
+    {
+      "description": "The hestia pin and its version input move together.",
+      "matchPackageNames": ["Mic92/hestia"],
+      "groupName": "hestia"
     }
   ]
 }

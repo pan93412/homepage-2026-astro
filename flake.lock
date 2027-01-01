@@ -1,12 +1,33 @@
 {
   "nodes": {
+    "nix-bun": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798751793,
+        "narHash": "sha256-I6baC4d1f/gJOLFGZt29XkkCTaEQFWoUrwugcMXBhlQ=",
+        "owner": "x-ryoppippi",
+        "repo": "nix-bun",
+        "rev": "6a819c5545196f900cda75c0235b0c75b8ec7547",
+        "type": "github"
+      },
+      "original": {
+        "owner": "x-ryoppippi",
+        "repo": "nix-bun",
+        "rev": "6a819c5545196f900cda75c0235b0c75b8ec7547",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797024251,
-        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
+        "lastModified": 1798699736,
+        "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5845f98838c97f955775009bea141c8e442b692c",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
         "type": "github"
       },
       "original": {
@@ -18,6 +39,7 @@
     },
     "root": {
       "inputs": {
+        "nix-bun": "nix-bun",
         "nixpkgs": "nixpkgs"
       }
     }

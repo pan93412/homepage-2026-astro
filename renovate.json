@@ -13,6 +13,16 @@
         "# renovate: depName=(?<depName>\\S+)\\n\\s+version: (?<currentValue>v\\S+)"
       ],
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "The arbitre binaries in flake.nix: a release tag and the SHA-256 of its archive.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": [
+        "tag = \"(?<currentValue>v[^\"]+)\";\\s+sha256 = \"(?<currentDigest>[a-f0-9]{64})\";"
+      ],
+      "depNameTemplate": "jdx/arbitre",
+      "datasourceTemplate": "github-release-attachments"
     }
   ],
   "packageRules": [
@@ -26,6 +36,24 @@
       "description": "The hestia pin and its version input move together.",
       "matchPackageNames": ["Mic92/hestia"],
       "groupName": "hestia"
+    },
+    {
+      "description": "nix-bun gets canary commits every day, so take its head once a week. A commit has no release timestamp, so the seven-day wait would never end.",
+      "matchManagers": ["nix"],
+      "matchDepNames": ["nix-bun"],
+      "groupName": "nix-bun",
+      "schedule": ["* 3-6 * * 4"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "flake.lock has its own pull request: a Playwright mismatch there must not block the npm lock file.",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "branchTopic": "nix-lock-file-maintenance",
+      "commitMessageAction": "Nix lock file maintenance",
+      "prBodyNotes": [
+        "If the end-to-end tests cannot find the browser, set `@playwright/test` to the version of `playwright-driver` in nixpkgs."
+      ]
     }
   ]
 }

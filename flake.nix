@@ -3,9 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    # Official Bun binaries; nixpkgs updates Bun later.
+    # Official Bun binaries; nixpkgs updates Bun later. The commit is here so that Renovate can
+    # update it apart from nixpkgs.
     nix-bun = {
-      url = "github:x-ryoppippi/nix-bun";
+      url = "github:x-ryoppippi/nix-bun/6a819c5545196f900cda75c0235b0c75b8ec7547";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

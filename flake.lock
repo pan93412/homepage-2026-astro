@@ -17,6 +17,7 @@
       "original": {
         "owner": "x-ryoppippi",
         "repo": "nix-bun",
+        "rev": "6a819c5545196f900cda75c0235b0c75b8ec7547",
         "type": "github"
       }
     },
